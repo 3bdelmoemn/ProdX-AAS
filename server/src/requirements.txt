@@ -13,4 +13,6 @@ uvicorn
 beautifulsoup4
 requests
 lxml
-
+reportlab
+fpdf
+weasyprint
