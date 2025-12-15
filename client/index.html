@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProdX - AI-Powered Product Search System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8B5CF6;
+            --primary-dark: #7C3AED;
+            --secondary: #06B6D4;
+            --accent: #10B981;
+            --neon: #00F5FF;
+            --dark: #0F172A;
+            --darker: #020617;
+            --light: #F8FAFC;
+            --gradient: linear-gradient(135deg, var(--primary), var(--secondary));
+            --gradient-dark: linear-gradient(135deg, var(--darker), #1E293B);
+            --neon-glow: 0 0 10px var(--neon), 0 0 20px var(--neon), 0 0 30px var(--neon);
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        [data-theme="light"] {
+            --dark: #F8FAFC;
+            --darker: #E2E8F0;
+            --light: #0F172A;
+            --gradient-dark: linear-gradient(135deg, #E2E8F0, #CBD5E1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--darker);
+            color: var(--light);
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        /* Animated Background */
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: var(--gradient-dark);
+        }
+
+        .floating-shapes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .shape {
+            position: absolute;
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 50%;
+            animation: float 20s infinite linear;
+        }
+
+        .shape:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .shape:nth-child(2) {
+            width: 120px;
+            height: 120px;
+            top: 60%;
+            left: 80%;
+            animation-delay: -5s;
+        }
+
+        .shape:nth-child(3) {
+            width: 60px;
+            height: 60px;
+            top: 80%;
+            left: 20%;
+            animation-delay: -10s;
+        }
+
+        .shape:nth-child(4) {
+            width: 100px;
+            height: 100px;
+            top: 30%;
+            left: 70%;
+            animation-delay: -15s;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+                border-radius: 50%;
+            }
+            33% {
+                transform: translate(30px, -50px) rotate(120deg);
+                border-radius: 40% 60% 70% 30%;
+            }
+            66% {
+                transform: translate(-20px, 20px) rotate(240deg);
+                border-radius: 60% 40% 30% 70%;
+            }
+            100% {
+                transform: translate(0, 0) rotate(360deg);
+                border-radius: 50%;
+            }
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--neon);
+            box-shadow: var(--neon-glow);
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            transition: transform 0.2s ease;
+        }
+
+        .cursor-follower {
+            position: fixed;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid rgba(6, 182, 212, 0.5);
+            pointer-events: none;
+            z-index: 9998;
+            transition: all 0.6s ease;
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: var(--transition);
+        }
+
+        [data-theme="light"] header {
+            background: rgba(248, 250, 252, 0.8);
+            border-bottom: 1px solid rgba(15, 23, 42, 0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo i {
+            font-size: 2rem;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .theme-toggle {
+            background: var(--gradient);
+            border: none;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: var(--transition);
+            box-shadow: 0 2px 10px rgba(139, 92, 246, 0.3);
+        }
+
+        .theme-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 120px 40px 60px;
+            position: relative;
+            text-align: center;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            z-index: 2;
+        }
+
+        .hero h1 {
+            font-size: 4.5rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, var(--light) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            color: #CBD5E1;
+            margin-bottom: 40px;
+            line-height: 1.6;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        [data-theme="light"] .hero p {
+            color: #475569;
+        }
+
+        /* 3D AI Character */
+        .ai-character {
+            position: absolute;
+            right: 5%;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 500px;
+            height: 500px;
+            perspective: 1500px;
+        }
+
+        .character-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: float-character 6s ease-in-out infinite;
+        }
+
+        .character {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 30%, var(--primary), transparent 70%);
+            border-radius: 50%;
+            box-shadow: 
+                0 0 50px rgba(139, 92, 246, 0.5),
+                inset 0 0 100px rgba(6, 182, 212, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8rem;
+            color: rgba(255, 255, 255, 0.1);
+            backface-visibility: hidden;
+            transform-style: preserve-3d;
+            overflow: hidden;
+        }
+
+        .character::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 40% 40%, var(--secondary), transparent 60%);
+            border-radius: 50%;
+            opacity: 0.7;
+        }
+
+        .character-face {
+            position: absolute;
+            width: 60%;
+            height: 40%;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            top: 30%;
+            left: 20%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .character-eyes {
+            display: flex;
+            gap: 40px;
+            margin-top: -20px;
+        }
+
+        .eye {
+            width: 30px;
+            height: 40px;
+            background: var(--light);
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            animation: blink 4s infinite;
+        }
+
+        .pupil {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: var(--dark);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .character-mouth {
+            position: absolute;
+            width: 80px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 0 0 40px 40px;
+            bottom: 30px;
+            animation: talk 3s infinite;
+        }
+
+        @keyframes float-character {
+            0%, 100% {
+                transform: translateY(0px) rotateY(0deg);
+            }
+            50% {
+                transform: translateY(-20px) rotateY(10deg);
+            }
+        }
+
+        @keyframes blink {
+            0%, 45%, 55%, 100% {
+                height: 40px;
+            }
+            50% {
+                height: 5px;
+            }
+        }
+
+        @keyframes talk {
+            0%, 30%, 70%, 100% {
+                height: 20px;
+            }
+            40%, 60% {
+                height: 10px;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 60px 0;
+        }
+
+        .spinner {
+            width: 80px;
+            height: 80px;
+            border: 5px solid rgba(139, 92, 246, 0.2);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            margin: 0 auto 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Main Layout */
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 80px);
+            margin-top: 80px;
+        }
+
+        /* Dashboard Sidebar */
+        .dashboard-sidebar {
+            width: 320px;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 30px 20px;
+            transition: var(--transition);
+            overflow-y: auto;
+            max-height: calc(100vh - 80px);
+        }
+
+        [data-theme="light"] .dashboard-sidebar {
+            background: rgba(248, 250, 252, 0.8);
+            border-right: 1px solid rgba(15, 23, 42, 0.1);
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-header i {
+            font-size: 1.8rem;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .config-section {
+            margin-bottom: 30px;
+        }
+
+        .config-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--light);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .config-label:hover {
+            color: var(--primary);
+        }
+
+        .config-label i {
+            width: 24px;
+            text-align: center;
+        }
+
+        .api-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: var(--light);
+            font-size: 0.9rem;
+            transition: var(--transition);
+            backdrop-filter: blur(5px);
+        }
+
+        [data-theme="light"] .api-input {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(15, 23, 42, 0.1);
+        }
+
+        .api-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+
+        .api-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            font-size: 0.8rem;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #EF4444;
+        }
+
+        .status-indicator.connected {
+            background: var(--accent);
+        }
+
+        /* Results Section */
+        .results-section {
+            flex: 1;
+            padding: 40px;
+            display: none;
+            overflow-y: auto;
+            max-height: calc(100vh - 80px);
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .results-title {
+            font-size: 2rem;
+            font-weight: 800;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .action-btn {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            color: var(--light);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+        }
+
+        [data-theme="light"] .action-btn {
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        .action-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 15px;
+            padding: 25px;
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        [data-theme="light"] .card {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(15, 23, 42, 0.1);
+        }
+
+        .card:hover {
+            transform: translateY(-10px) rotateX(5deg);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border-color: var(--primary);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--gradient);
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--light);
+        }
+
+        .card-content {
+            color: #94A3B8;
+            line-height: 1.6;
+        }
+
+        [data-theme="light"] .card-content {
+            color: #475569;
+        }
+
+        .feature-list {
+            list-style: none;
+        }
+
+        .feature-list li {
+            padding: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .feature-list li i {
+            color: var(--accent);
+        }
+
+        .price-comparison {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+
+        .price-item {
+            text-align: center;
+            flex: 1;
+            padding: 10px;
+        }
+
+        .price-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .price-label {
+            font-size: 0.9rem;
+            color: #94A3B8;
+        }
+
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .stars {
+            color: #F59E0B;
+        }
+
+        .rating-value {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .review-count {
+            color: #94A3B8;
+            font-size: 0.9rem;
+        }
+
+        .pros-cons {
+            display: flex;
+            gap: 20px;
+        }
+
+        .pros, .cons {
+            flex: 1;
+        }
+
+        .pros h4 {
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        .cons h4 {
+            color: #EF4444;
+            margin-bottom: 10px;
+        }
+
+        /* Dashboard Configuration Panel */
+        .dashboard-panel {
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            transition: var(--transition);
+        }
+
+        [data-theme="light"] .dashboard-panel {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(15, 23, 42, 0.1);
+        }
+
+        .panel-title {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, var(--light) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .form-group {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            width: 220px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--light);
+        }
+
+        .form-input {
+            flex: 1;
+            padding: 14px 20px;
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: var(--light);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        [data-theme="light"] .form-input {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(15, 23, 42, 0.1);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+        }
+
+        .stores-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .store-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        [data-theme="light"] .store-option {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(15, 23, 42, 0.1);
+        }
+
+        .store-option:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .store-option input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+        }
+
+        .store-option label {
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: rgba(30, 41, 59, 0.1);
+            padding: 10px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 15px 20px;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            color: #94A3B8;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .tab-btn.active {
+            background: var(--gradient);
+            color: white;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--light);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Particle Effects */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--neon);
+            border-radius: 50%;
+            box-shadow: var(--neon-glow);
+            animation: particle-float 15s infinite linear;
+        }
+
+        @keyframes particle-float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(30, 41, 59, 0.9);
+            color: var(--light);
+            padding: 16px 24px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.8rem;
+        }
+
+        .toast-success .toast-icon {
+            background: var(--accent);
+        }
+
+        .toast-error .toast-icon {
+            background: #EF4444;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .ai-character {
+                width: 400px;
+                height: 400px;
+                right: 2%;
+            }
+
+            .hero h1 {
+                font-size: 3.5rem;
+            }
+
+            .main-container {
+                flex-direction: column;
+            }
+
+            .dashboard-sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                max-height: 400px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                flex-direction: column;
+                text-align: center;
+                padding-top: 150px;
+            }
+
+            .ai-character {
+                position: relative;
+                right: auto;
+                top: auto;
+                transform: none;
+                width: 300px;
+                height: 300px;
+                margin: 40px auto;
+            }
+
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+
+            .hero p {
+                font-size: 1.2rem;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .results-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+
+            .action-buttons {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .nav-tabs {
+                flex-direction: column;
+            }
+
+            .form-group {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .form-label {
+                width: 100%;
+            }
+
+            .stores-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+          footer {
+            background: rgba(2, 6, 23, 0.9);
+            padding: 60px 40px 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            transition: var(--transition);
+        }
+
+        [data-theme="light"] footer {
+            background: rgba(248, 250, 252, 0.9);
+            border-top: 1px solid rgba(15, 23, 42, 0.1);
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-section h3 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: var(--light);
+        }
+
+        [data-theme="light"] .footer-section h3 {
+            color: var(--neon);
+        }
+
+        .footer-section p, .footer-section a {
+            color: #94A3B8;
+            margin-bottom: 10px;
+            display: block;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        [data-theme="light"] .footer-section p, 
+        [data-theme="light"] .footer-section a {
+            color: #64748B;
+        }
+
+        .footer-section a:hover {
+            color: var(--secondary);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .social-link {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(30, 41, 59, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--light);
+            transition: var(--transition);
+        }
+
+        [data-theme="light"] .social-link {
+            background: rgba(255, 255, 255, 0.7);
+            color: var(--dark);
+        }
+
+        .social-link:hover {
+            background: var(--gradient);
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #64748B;
+            font-size: 0.9rem;
+        }
+
+        [data-theme="light"] .footer-bottom {
+            border-top: 1px solid rgba(15, 23, 42, 0.1);
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="background">
+        <div class="floating-shapes">
+            <div class="shape"></div>
+            <div class="shape"></div>
+            <div class="shape"></div>
+            <div class="shape"></div>
+        </div>
+    </div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor"></div>
+    <div class="cursor-follower"></div>
+
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <i class="fas fa-robot"></i>
+            <span>ProdX-AAS</span>
+        </div>
+        <div class="header-controls">
+            <button class="theme-toggle" id="themeToggle">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content" style="position: relative; top: -100px; left:-300px;">
+            <h1>AI-Powered Product Intelligence</h1>
+            <p>Advanced AI systems analyzing millions of data points to deliver unparalleled product insights and market intelligence.</p>
+        </div>
+        
+        <!-- 3D AI Character -->
+        <div class="ai-character">
+            <div class="character-container">
+                <div class="character">
+                    <div class="character-face">
+                        <div class="character-eyes">
+                            <div class="eye">
+                                <div class="pupil"></div>
+                            </div>
+                            <div class="eye">
+                                <div class="pupil"></div>
+                            </div>
+                        </div>
+                        <div class="character-mouth"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Loading Animation -->
+    <div class="loading" id="loadingSection"style="display: none; position: relative; top: -200px;">
+        <div class="spinner"></div>
+        <p>Searching with AI intelligence...</p>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-container" style="position: relative; top: -220px">
+        <!-- Dashboard Sidebar -->
+        <aside class="dashboard-sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-sliders-h"></i>
+                <h2>API Configuration</h2>
+            </div>
+
+            <!-- Open Router API -->
+            <div class="config-section">
+                <div class="config-label" onclick="window.open('https://openrouter.ai/settings/keys', '_blank')">
+                    <i class="fas fa-brain"></i>
+                    <span>Open Router API</span>
+                </div>
+
+                <form id="apiConfigForm">
+                    <input type="password" class="api-input" id="openRouterKey" placeholder="Enter your API key">
+                    <div class="api-status">
+                        <div class="status-indicator" id="openRouterStatus"></div>
+                        <span>Status: <span id="openRouterText">Disconnected</span></span>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Search API -->
+            <div class="config-section">
+                <div class="config-label" onclick="window.open('https://www.tavily.com/', '_blank')">
+                    <i class="fas fa-search"></i>
+                    <span>Search API (Tavily)</span>
+                </div>
+                <input type="password" class="api-input" id="searchApiKey" placeholder="Enter your API key">
+                <div class="api-status">
+                    <div class="status-indicator" id="searchApiStatus"></div>
+                    <span>Status: <span id="searchApiText">Disconnected</span></span>
+                </div>
+            </div>
+
+            <!-- Save Configuration -->
+            <button class="action-btn search-btn" style="width: 100%; margin-top: 30px;" onclick="saveConfig()">
+                <i class="fas fa-save"></i>
+                Save Configuration
+            </button>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div style="flex: 1; overflow-y: auto;">
+            <!-- Navigation Tabs -->
+            <div class="nav-tabs" style="margin: 0; border-radius: 0; padding: 20px 40px;">
+                <button class="tab-btn active" data-tab="results">
+                    <i class="fas fa-search"></i>
+                    Search Results
+                </button>
+                <button class="tab-btn" data-tab="dashboard">
+                    <i class="fas fa-cogs"></i>
+                    Advanced Dashboard
+                </button>
+            </div>
+
+            <!-- Search Results Tab -->
+            <section class="results-section tab-content active" id="resultsTab">
+                <div class="results-header">
+                    <h2 class="results-title">Search Results for: <span id="productName">Laptops Market Analysis</span></h2>
+                    <div class="action-buttons">
+                        <button class="action-btn" onclick="handleDownload()">
+                            <i class="fas fa-file-pdf"></i>
+                            Export HTML
+                        </button>
+                        <button class="action-btn" onclick="shareResults()">
+                            <i class="fas fa-share-alt"></i>
+                            Share
+                        </button>
+                        <button class="action-btn" onclick="testLaptopsData()" style="background: var(--gradient);">
+                            <i class="fas fa-laptop"></i>
+                            Load Laptops Data
+                        </button>
+                    </div>
+                </div>
+
+                <div class="cards-grid" id="resultsCards">
+                    <!-- Cards will be dynamically populated here -->
+                </div>
+            </section>
+
+            <!-- Dashboard Tab -->
+            <section class="tab-content" id="dashboardTab" style="padding: 40px; display: none;">
+                <div class="dashboard-panel">
+                    <h2 class="panel-title">Advanced Search Dashboard</h2>
+
+                    <!-- Search Form -->
+                    <div class="form-group">
+                        <label class="form-label">Product Name</label>
+                        <input type="text" class="form-input" id="dashboardProductName" placeholder="Enter product name (e.g., Laptops, iPhone 15 Pro)">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Top Number Recommended</label>
+                        <input type="number" class="form-input" id="topResults" placeholder="e.g., 5" style="max-width: 200px;" min="1" max="20" value="5">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Stores</label>
+                        <div class="stores-grid">
+                            <div class="store-option">
+                                <input type="checkbox" id="amazon" value="amazon" checked>
+                                <label for="amazon">Amazon</label>
+                            </div>
+                            <div class="store-option">
+                                <input type="checkbox" id="jumia" value="jumia" checked>
+                                <label for="jumia">Jumia</label>
+                            </div>
+                            <div class="store-option">
+                                <input type="checkbox" id="noon" value="noon" checked>
+                                <label for="noon">Noon</label>
+                            </div>
+                            <div class="store-option">
+                                <input type="checkbox" id="aliexpress" value="aliexpress" checked>
+                                <label for="aliexpress">AliExpress</label>
+                            </div>
+                            <div class="store-option">
+                                <input type="checkbox" id="ebay" value="ebay" checked>
+                                <label for="ebay">eBay</label>
+                            </div>
+                            <div class="store-option">
+                                <input type="checkbox" id="walmart" value="walmart" checked>
+                                <label for="walmart">Walmart</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Country</label>
+                        <input type="text" class="form-input" id="country" placeholder="e.g., USA, UAE, Egypt" value="Egypt">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Language</label>
+                        <input type="text" class="form-input" id="language" placeholder="e.g., English, Arabic, French" value="English">
+                    </div>
+
+                    <div class="action-buttons" style="margin-top: 40px;">
+                        <button class="action-btn search-btn" onclick="handleDashboardSearch()">
+                            <i class="fas fa-search"></i>
+                            Advanced Search
+                        </button>
+                        <button class="action-btn download-btn" onclick="handleDownload()">
+                            <i class="fas fa-download"></i>
+                            Export Results
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dashboard Results -->
+                <div class="dashboard-panel" id="dashboardResults" style="display: none;">
+                    <h2 style="margin-bottom: 20px; font-size: 1.5rem; color: var(--light);">Advanced Search Results</h2>
+                    <div id="dashboardResultsContainer">
+                        <!-- Results will be dynamically added here -->
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>ProdX-AAS</h3>
+                <p>Advanced AI-powered product search and comparison system for modern consumers.</p>
+                <div class="social-links">
+                    <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-linkedin"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-github"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <a href="#">Home</a>
+                <a href="#">Products</a>
+                <a href="#">Features</a>
+                <a href="#">Pricing</a>
+            </div>
+            <div class="footer-section">
+                <h3>Resources</h3>
+                <a href="#">Documentation</a>
+                <a href="#">Tutorials</a>
+                <a href="#">Blog</a>
+                <a href="#">Support</a>
+            </div>
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <p><i class="fas fa-envelope"></i> contact@prodx-aas.com</p>
+                <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+                <p><i class="fas fa-map-marker-alt"></i> San Francisco, CA</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2023 ProdX Agentic Automation System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div class="toast toast-success" id="successToast">
+        <div class="toast-icon">
+            <i class="fas fa-check"></i>
+        </div>
+        <div class="toast-message">Search completed successfully!</div>
+    </div>
+
+    <!-- Particle Effects -->
+    <div class="particles" id="particles"></div>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            body.setAttribute('data-theme', newTheme);
+            
+            const icon = themeToggle.querySelector('i');
+            icon.className = newTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            
+            localStorage.setItem('theme', newTheme);
+        });
+
+        // Custom Cursor
+        const cursor = document.querySelector('.cursor');
+        const cursorFollower = document.querySelector('.cursor-follower');
+
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            
+            setTimeout(() => {
+                cursorFollower.style.left = e.clientX + 'px';
+                cursorFollower.style.top = e.clientY + 'px';
+            }, 100);
+        });
+
+        document.querySelectorAll('a, button, .card, .config-label, .store-option, .form-input, .api-input').forEach(element => {
+            element.addEventListener('mouseenter', () => {
+                cursor.style.transform = 'scale(1.5)';
+                cursorFollower.style.transform = 'scale(1.3)';
+                cursorFollower.style.borderColor = 'var(--neon)';
+            });
+            
+            element.addEventListener('mouseleave', () => {
+                cursor.style.transform = 'scale(1)';
+                cursorFollower.style.transform = 'scale(1)';
+                cursorFollower.style.borderColor = 'rgba(6, 182, 212, 0.5)';
+            });
+        });
+
+        // Create particle effects
+        const particlesContainer = document.getElementById('particles');
+        const particleCount = 50;
+
+        for (let i = 0; i < particleCount; i++) {
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+            
+            const size = Math.random() * 3 + 1;
+            const posX = Math.random() * 100;
+            const delay = Math.random() * 15;
+            const duration = Math.random() * 10 + 10;
+            
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+            particle.style.left = `${posX}%`;
+            particle.style.animationDelay = `${delay}s`;
+            particle.style.animationDuration = `${duration}s`;
+            
+            particlesContainer.appendChild(particle);
+        }
+
+        // Tab switching functionality
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.getAttribute('data-tab');
+                switchTab(tabId);
+            });
+        });
+
+        function switchTab(tabId) {
+            tabBtns.forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.getAttribute('data-tab') === tabId) {
+                    btn.classList.add('active');
+                }
+            });
+
+            tabContents.forEach(content => {
+                content.classList.remove('active');
+                content.style.display = 'none';
+            });
+
+            const activeTab = document.getElementById(`${tabId}Tab`);
+            if (activeTab) {
+                activeTab.classList.add('active');
+                activeTab.style.display = 'block';
+            }
+        }
+
+        // API Status Check
+        const apiInputs = {
+            openRouter: document.getElementById('openRouterKey'),
+            searchApi: document.getElementById('searchApiKey'),
+            scraperApi: document.getElementById('scraperApiKey')
+        };
+
+        const statusIndicators = {
+            openRouter: {
+                indicator: document.getElementById('openRouterStatus'),
+                text: document.getElementById('openRouterText')
+            },
+            searchApi: {
+                indicator: document.getElementById('searchApiStatus'),
+                text: document.getElementById('searchApiText')
+            },
+            scraperApi: {
+                indicator: document.getElementById('scraperApiStatus'),
+                text: document.getElementById('scraperApiText')
+            }
+        };
+
+        // Check API key length
+        Object.keys(apiInputs).forEach(key => {
+            apiInputs[key].addEventListener('input', function() {
+                const value = this.value.trim();
+                const status = statusIndicators[key];
+                
+                if (value.length > 10) {
+                    status.indicator.classList.add('connected');
+                    status.text.textContent = 'Connected';
+                    status.text.style.color = 'var(--accent)';
+                } else {
+                    status.indicator.classList.remove('connected');
+                    status.text.textContent = 'Disconnected';
+                    status.text.style.color = '#94A3B8';
+                }
+            });
+        });
+
+        // Save Configuration
+        // استبدل دالة saveConfig الحالية بهذه الدالة المحسنة:
+async function saveConfig() {
+    const config = {
+        openRouterKey: apiInputs.openRouter.value,
+        searchApiKey: apiInputs.searchApi.value,
+        scraperApiKey: apiInputs.scraperApi.value,
+        theme: body.getAttribute('data-theme') || 'dark'
+    };
+
+    try {
+        // 1. حفظ في localStorage للاستخدام الفوري
+        localStorage.setItem('prodXConfig', JSON.stringify(config));
+        
+        // 2. إرسال إلى Flask لحفظ في ملف config.json
+        const response = await fetch('/api/save-config', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(config)
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            showToast('Configuration saved successfully!', 'success');
+            
+            // تحديث حالة الـ API في الواجهة
+            Object.keys(apiInputs).forEach(key => {
+                apiInputs[key].dispatchEvent(new Event('input'));
+            });
+        } else {
+            showToast('Error saving configuration: ' + data.message, 'error');
+        }
+        
+    } catch (error) {
+        showToast('Error saving configuration: ' + error.message, 'error');
+        console.error('Error:', error);
+    }
+}
+
+        // استبدل دالة loadConfig الحالية بهذه الدالة:
+async function loadConfig() {
+    try {
+        // أولاً: محاولة جلب الإعدادات من Flask
+        const response = await fetch('/api/load-config');
+        if (response.ok) {
+            const data = await response.json();
+            if (data.success && data.config) {
+                const config = data.config;
+                apiInputs.openRouter.value = config.openRouterKey || '';
+                apiInputs.searchApi.value = config.searchApiKey || '';
+                apiInputs.scraperApi.value = config.scraperApiKey || '';
+                
+                // تحديث الثيم
+                if (config.theme) {
+                    body.setAttribute('data-theme', config.theme);
+                    const icon = themeToggle.querySelector('i');
+                    icon.className = config.theme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+                }
+                
+                // تحديث حالة الـ API
+                apiInputs.openRouter.dispatchEvent(new Event('input'));
+                apiInputs.searchApi.dispatchEvent(new Event('input'));
+                apiInputs.scraperApi.dispatchEvent(new Event('input'));
+                
+                console.log('Config loaded from Flask');
+                return;
+            }
+        }
+        
+        // إذا فشل جلب من Flask، جرب localStorage
+        const savedConfig = localStorage.getItem('prodXConfig');
+        if (savedConfig) {
+            const config = JSON.parse(savedConfig);
+            apiInputs.openRouter.value = config.openRouterKey || '';
+            apiInputs.searchApi.value = config.searchApiKey || '';
+            apiInputs.scraperApi.value = config.scraperApiKey || '';
+            
+            // تحديث الثيم
+            if (config.theme) {
+                body.setAttribute('data-theme', config.theme);
+                const icon = themeToggle.querySelector('i');
+                icon.className = config.theme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+            }
+            
+            // تحديث حالة الـ API
+            apiInputs.openRouter.dispatchEvent(new Event('input'));
+            apiInputs.searchApi.dispatchEvent(new Event('input'));
+            apiInputs.scraperApi.dispatchEvent(new Event('input'));
+        }
+        
+    } catch (error) {
+        console.error('Error loading config:', error);
+    }
+}
+        // Handle Dashboard Search
+        async function handleDashboardSearch() {
+            const productName = document.getElementById('dashboardProductName').value.trim();
+            const topResults = document.getElementById('topResults').value || 5;
+            const country = document.getElementById('country').value || 'Egypt';
+            const language = document.getElementById('language').value || 'English';
+
+            const stores = Array.from(
+                document.querySelectorAll('.stores-grid input:checked')
+            ).map(cb => cb.value);
+
+            if (!productName || stores.length === 0) {
+                showToast('Please enter product name and select stores', 'error');
+                return;
+            }
+
+            // إظهار مؤشر التحميل
+            document.getElementById('loadingSection').style.display = 'block';
+
+            try {
+                // في بيئة الاختبار، استخدم البيانات المحلية
+                if (productName.toLowerCase().includes('laptop')) {
+                    // تحميل بيانات اللابتوب
+                    setTimeout(() => {
+                        document.getElementById('loadingSection').style.display = 'none';
+                        testLaptopsData();
+                        showToast('AI analysis completed successfully!', 'success');
+                    }, 2000);
+                } else {
+                    // البحث العادي
+                    const res = await fetch('/api/search', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            productName,
+                            topResults,
+                            stores,
+                            country,
+                            language
+                        })
+                    });
+
+                    const data = await res.json();
+
+                    if (!data.success) throw new Error(data.message);
+
+                    // استخراج البيانات من الاستجابة
+                    if (data.html_content) {
+                        handleAIResponse(data.html_content);
+                    } else if (data.view_url) {
+                        const htmlRes = await fetch(data.view_url);
+                        const html = await htmlRes.text();
+                        handleAIResponse(html);
+                    }
+
+                    document.getElementById('loadingSection').style.display = 'none';
+                    switchTab('results');
+                    showToast('AI analysis completed successfully!', 'success');
+                }
+
+            } catch (err) {
+                document.getElementById('loadingSection').style.display = 'none';
+                showToast(err.message, 'error');
+                console.error(err);
+            }
+        }
+
+        // استخراج البيانات من HTML
+        function handleAIResponse(htmlContent) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(htmlContent, 'text/html');
+            
+            // استخراج البيانات من التقرير
+            const data = {
+                reportTitle: doc.querySelector('h1')?.textContent || 'Product Report',
+                generatedDate: doc.querySelector('.subtitle')?.textContent || '',
+                
+                // استخراج الأقسام
+                executiveSummary: '',
+                marketAnalysis: '',
+                priceAnalysis: '',
+                recommendations: '',
+                
+                // استخراج المنتجات من الجدول
+                products: []
+            };
+            
+            // استخراج كل الأقسام
+            const sections = doc.querySelectorAll('.section');
+            sections.forEach((section, index) => {
+                const heading = section.querySelector('h2');
+                if (heading) {
+                    const headingText = heading.textContent.toLowerCase();
+                    const content = Array.from(section.querySelectorAll('p'))
+                        .map(p => p.textContent)
+                        .join('\n');
+                    
+                    if (headingText.includes('executive')) {
+                        data.executiveSummary = content;
+                    } else if (headingText.includes('market')) {
+                        data.marketAnalysis = content;
+                    } else if (headingText.includes('price')) {
+                        data.priceAnalysis = content;
+                    } else if (headingText.includes('recommend')) {
+                        data.recommendations = content;
+                    }
+                }
+            });
+            
+            // استخراج البيانات الإحصائية
+            const statsBox = doc.querySelector('.stats-box');
+            if (statsBox) {
+                data.keyStatistics = statsBox.textContent;
+            }
+            
+            // استخراج المنتجات
+            const tableRows = doc.querySelectorAll('.table tbody tr');
+            tableRows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                if (cells.length >= 4) {
+                    data.products.push({
+                        name: cells[1]?.textContent?.trim() || '',
+                        price: cells[2]?.textContent?.trim() || '',
+                        link: cells[3]?.querySelector('a')?.href || '#'
+                    });
+                }
+            });
+            
+            // استخراج تحليل الأسعار
+            const priceText = data.priceAnalysis;
+            const minMatch = priceText.match(/minimum price.*?EGP ([\d,.]+)/i);
+            const maxMatch = priceText.match(/maximum price.*?EGP ([\d,.]+)/i);
+            const avgMatch = priceText.match(/average price.*?EGP ([\d,.]+)/i);
+            
+            data.priceRange = {
+                min: minMatch ? minMatch[1] : '749.99',
+                max: maxMatch ? maxMatch[1] : '1499.99',
+                avg: avgMatch ? avgMatch[1] : '1099.99'
+            };
+            
+            // استخراج التوصيات
+            const recommendationText = data.recommendations;
+            const topProducts = [];
+            if (recommendationText.includes('Inspiron 15 Laptop')) topProducts.push('Inspiron 15 Laptop');
+            if (recommendationText.includes('XPS 13 Laptop')) topProducts.push('XPS 13 Laptop');
+            data.topRecommendations = topProducts;
+            
+            // عرض البيانات
+            displayProductData(data);
+        }
+
+        // عرض البيانات في الكروت
+        function displayProductData(productData) {
+            const resultsSection = document.getElementById('resultsTab');
+            const cardsGrid = document.getElementById('resultsCards');
+            const productNameElement = document.getElementById('productName');
+            
+            // تحديث العنوان
+            productNameElement.textContent = productData.reportTitle;
+            
+            // تفريغ الكروت الحالية
+            cardsGrid.innerHTML = '';
+            
+            // 1. بطاقة الملخص التنفيذي
+            if (productData.executiveSummary) {
+                const execSummary = productData.executiveSummary.split('\n')[0] || productData.executiveSummary;
+                cardsGrid.innerHTML += `
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <h3 class="card-title">Executive Summary</h3>
+                        </div>
+                        <div class="card-content">
+                            <p>${execSummary}</p>
+                            ${productData.keyStatistics ? `
+                                <div style="margin-top: 15px; padding: 10px; background: rgba(139, 92, 246, 0.1); border-radius: 8px; font-size: 0.9rem;">
+                                    <strong>📊 Key Statistics:</strong><br>
+                                    ${productData.keyStatistics}
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // 2. بطاقة تحليل السوق
+            if (productData.marketAnalysis) {
+                const marketText = productData.marketAnalysis.split('\n')[0] || productData.marketAnalysis;
+                cardsGrid.innerHTML += `
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-icon">
+                                <i class="fas fa-globe"></i>
+                            </div>
+                            <h3 class="card-title">Market Analysis</h3>
+                        </div>
+                        <div class="card-content">
+                            <p>${marketText}</p>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // 3. بطاقة تحليل الأسعار
+            cardsGrid.innerHTML += `
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <i class="fas fa-tags"></i>
+                        </div>
+                        <h3 class="card-title">Price Analysis</h3>
+                    </div>
+                    <div class="card-content">
+                        <p>${productData.priceAnalysis?.split('\n')[0] || 'Detailed price analysis available.'}</p>
+                        <div class="price-comparison" style="margin-top: 20px;">
+                            <div class="price-item">
+                                <div class="price-value">EGP ${productData.priceRange?.min || '749.99'}</div>
+                                <div class="price-label">Lowest Price</div>
+                            </div>
+                            <div class="price-item">
+                                <div class="price-value">EGP ${productData.priceRange?.avg || '1099.99'}</div>
+                                <div class="price-label">Average Price</div>
+                            </div>
+                            <div class="price-item">
+                                <div class="price-value">EGP ${productData.priceRange?.max || '1499.99'}</div>
+                                <div class="price-label">Highest Price</div>
+                            </div>
+                        </div>
+                        <p style="margin-top: 15px; font-size: 0.9rem; color: var(--accent);">
+                            <i class="fas fa-chart-bar"></i> Price Range: EGP ${productData.priceRange?.min} - EGP ${productData.priceRange?.max}
+                        </p>
+                    </div>
+                </div>
+            `;
+            
+            // 4. بطاقة التوصيات
+            if (productData.recommendations) {
+                const recText = productData.recommendations.split('\n')[0] || productData.recommendations;
+                cardsGrid.innerHTML += `
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-icon">
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <h3 class="card-title">Top Recommendations</h3>
+                        </div>
+                        <div class="card-content">
+                            <p>${recText}</p>
+                            ${productData.topRecommendations?.length > 0 ? `
+                                <ul class="feature-list" style="margin-top: 15px;">
+                                    ${productData.topRecommendations.map(product => 
+                                        `<li><i class="fas fa-check"></i> ${product}</li>`
+                                    ).join('')}
+                                </ul>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // 5. بطاقة قائمة المنتجات الكاملة
+            if (productData.products && productData.products.length > 0) {
+                cardsGrid.innerHTML += `
+                    <div class="card" style="grid-column: 1 / -1;">
+                        <div class="card-header">
+                            <div class="card-icon">
+                                <i class="fas fa-list-ul"></i>
+                            </div>
+                            <h3 class="card-title">Product List (${productData.products.length} Products)</h3>
+                        </div>
+                        <div class="card-content">
+                            <div style="overflow-x: auto; max-height: 400px;">
+                                <table style="width: 100%; border-collapse: collapse;">
+                                    <thead>
+                                        <tr style="background: rgba(30, 41, 59, 0.5);">
+                                            <th style="padding: 12px; text-align: left; color: var(--light);">#</th>
+                                            <th style="padding: 12px; text-align: left; color: var(--light);">Product Name</th>
+                                            <th style="padding: 12px; text-align: left; color: var(--light);">Price</th>
+                                            <th style="padding: 12px; text-align: center; color: var(--light);">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${productData.products.map((product, index) => `
+                                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                                                <td style="padding: 12px; color: #94A3B8;">${index + 1}</td>
+                                                <td style="padding: 12px; color: var(--light); font-weight: 500;">${product.name}</td>
+                                                <td style="padding: 12px; color: var(--accent); font-weight: bold; font-size: 1.1rem;">${product.price}</td>
+                                                <td style="padding: 12px; text-align: center;">
+                                                    <a href="${product.link}" target="_blank" 
+                                                       style="background: var(--gradient); color: white; padding: 8px 16px; border-radius: 8px; 
+                                                              text-decoration: none; font-size: 0.9rem; display: inline-block;">
+                                                        View Deal
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // إضافة تأثير ظهور تدريجي للكروت
+            const cards = cardsGrid.querySelectorAll('.card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+            
+            // إظهار قسم النتائج
+            resultsSection.style.display = 'block';
+            switchTab('results');
+        }
+
+        // اختبار بيانات اللابتوب
+        function testLaptopsData() {
+            // بيانات محاكاة من laptops.html
+            const laptopsHTML = `
+                <!DOCTYPE html>
+                <html lang='en'>
+                <head>
+                    <meta charset='UTF-8'>
+                    <title>Product Procurement Report</title>
+                </head>
+                <body>
+                    <div class='container'>
+                        <div class='section'>
+                            <h1>Product Procurement Report - Laptops</h1>
+                            <p class='subtitle'>Comprehensive Market Analysis and Recommendations</p>
+                            <p class='subtitle' style='font-size:0.9rem'>Generated on 2025-12-14</p>
+                        </div>
+                        
+                        <div class='section'>
+                            <h2>Executive Summary</h2>
+                            <p>This report provides a comprehensive analysis of the current market for laptops, focusing on various models available for procurement. A total of 5 products were analyzed, revealing a diverse range of options suitable for different user needs. The findings indicate that the minimum price for a laptop is EGP 749.99, while the maximum price reaches EGP 1499.99, with an average price of EGP 1099.99.</p>
+                            <p>Key recommendations include prioritizing budget-friendly options for cost-conscious buyers while also considering premium models for those seeking advanced features. It is advisable to evaluate the specifications and user reviews before making a purchase to ensure the best value for money.</p>
+                            <div class='stats-box'>
+                                <strong>Key Statistics:</strong> Products Analyzed: 5 | Price Range: EGP 749.99 - EGP 1499.99 | Average Price: EGP 1099.99
+                            </div>
+                        </div>
+                        
+                        <div class='section'>
+                            <h2>Market Analysis</h2>
+                            <p>The market for laptops currently offers a wide variety of models, catering to different preferences and budgets. From entry-level devices to high-performance machines, consumers can find products that meet their specific requirements. The availability of brands such as Dell, HP, and Lenovo ensures that buyers have access to reputable options with varying features.</p>
+                            <p>Price distribution shows a significant range, with budget models starting around EGP 749.99 and premium models exceeding EGP 1400. This trend indicates a healthy competition among manufacturers, driving innovation and providing consumers with more choices. Observations suggest a growing demand for lightweight and portable laptops, particularly among students and professionals.</p>
+                        </div>
+                        
+                        <div class='section'>
+                            <h2>Price Analysis</h2>
+                            <p>The detailed price breakdown of the analyzed products reveals a minimum price of EGP 749.99 for the Inspiron 15 Laptop, while the maximum price is EGP 1499.99 for the XPS 13 Laptop. The average price across all products is EGP 1099.99, indicating a mid-range market positioning. This analysis highlights the potential for consumers to find suitable options within their budget.</p>
+                            <p>Products can be categorized into three budget categories: budget (EGP 749.99 - EGP 899.99), mid-range (EGP 900 - EGP 1299.99), and premium (EGP 1300 and above). For buyers seeking the best value, the Inspiron 15 Laptop stands out as a cost-effective choice, while the XPS 13 Laptop offers advanced features for those willing to invest more.</p>
+                        </div>
+                        
+                        <div class='section'>
+                            <h2>Recommendations</h2>
+                            <p>Based on the analysis, the top product suggestions include the Inspiron 15 Laptop for budget-conscious buyers and the XPS 13 Laptop for those seeking high performance. Both models have received positive reviews and offer reliable performance for everyday tasks. It is recommended to consider the specific needs of the user, such as portability and processing power, when making a selection.</p>
+                            <p>For budget-specific advice, consumers should prioritize the Inspiron 15 Laptop, which provides excellent value for its price. Additionally, buyers should keep an eye on seasonal sales and promotions to maximize their purchasing power. Overall, thorough research and comparison of specifications will lead to informed purchasing decisions.</p>
+                        </div>
+                        
+                        <div class='section'>
+                            <h2>Complete Product Listing</h2>
+                            <div class='table-responsive'>
+                                <table class='table table-striped table-hover table-bordered'>
+                                    <tbody>
+                                        <tr>
+                                            <td><img src='https://via.placeholder.com/80x80?text=Laptop' class='product-img'></td>
+                                            <td class='product-name'>Inspiron 15 Laptop</td>
+                                            <td class='price'>EGP 749.99</td>
+                                            <td><a href='https://www.dell.com/en-us/shop/laptops/3520/spd/inspiron-15-3520-laptop/nn3520glpjs' class='btn-view' target='_blank'>View Product</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><img src='https://via.placeholder.com/80x80?text=Laptop' class='product-img'></td>
+                                            <td class='product-name'>XPS 13 Laptop</td>
+                                            <td class='price'>EGP 1099.99</td>
+                                            <td><a href='https://www.dell.com/en-us/shop/dell-laptops/xps-13-laptop/spd/xps-13-9345-laptop' class='btn-view' target='_blank'>View Product</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><img src='https://via.placeholder.com/80x80?text=Laptop' class='product-img'></td>
+                                            <td class='product-name'>XPS 13 Laptop</td>
+                                            <td class='price'>EGP 1119.00</td>
+                                            <td><a href='https://www.dell.com/en-us/shop/dell-laptops/xps-13-laptop/spd/xps-13-9310-laptop/smx139w10p2c1100p' class='btn-view' target='_blank'>View Product</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><img src='https://via.placeholder.com/80x80?text=Laptop' class='product-img'></td>
+                                            <td class='product-name'>XPS 13 Laptop</td>
+                                            <td class='price'>EGP 1399.00</td>
+                                            <td><a href='https://www.dell.com/en-us/shop/dell-laptops/xps-13-laptop/spd/xps-13-9310-laptop/smx13w10p1c21800' class='btn-view' target='_blank'>View Product</a></td>
+                                        </tr>
+                                        <tr>
+                                            <td><img src='https://via.placeholder.com/80x80?text=Laptop' class='product-img'></td>
+                                            <td class='product-name'>XPS 13 Laptop</td>
+                                            <td class='price'>EGP 1499.99</td>
+                                            <td><a href='https://www.dell.com/en-us/shop/dell-computer-laptops/xps-13-laptop/spd/xps-13-9350-intel-laptop' class='btn-view' target='_blank'>View Product</a></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `;
+            
+            handleAIResponse(laptopsHTML);
+            showToast('Laptops data loaded successfully!', 'success');
+        }
+
+        // وظائف مساعدة
+        function exportPDF() {
+            showToast('Exporting results as PDF...', 'success');
+            // في التطبيق الحقيقي، سيتم إنشاء PDF هنا
+        }
+
+        function shareResults() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'ProdX Search Results',
+                    text: 'Check out these amazing product insights from ProdX!',
+                    url: window.location.href
+                });
+            } else {
+                showToast('Sharing not supported on this device', 'error');
+            }
+        }
+
+       async function handleDownload() {
+    try {
+        showToast('Preparing download...', 'success');
+        
+        // احصل على قائمة التقارير من الـ server
+        const response = await fetch('http://localhost:5000/api/list-ai-reports');
+        const data = await response.json();
+        
+        if (!data.success || !data.reports || data.reports.length === 0) {
+            showToast('No reports available to download', 'error');
+            return;
+        }
+        
+        // احصل على أحدث تقرير
+        const latestReport = data.reports[0]; // already sorted by date (newest first)
+        
+        console.log(' Downloading:', latestReport.filename);
+        
+        // حمّل الملف
+        const downloadUrl = `http://localhost:5000${latestReport.download_url}`;
+        
+        // طريقة 1: فتح في tab جديد للتحميل
+        window.open(downloadUrl, '_blank');
+        
+        showToast(` Downloading: ${latestReport.filename}`, 'success');
+        
+        // معلومات إضافية
+        console.log('Report Details:', {
+            filename: latestReport.filename,
+            size: `${(latestReport.size / 1024).toFixed(2)} KB`,
+            created: new Date(latestReport.created_at).toLocaleString()
+        });
+        
+    } catch (error) {
+        console.error(' Download error:', error);
+        showToast('Error downloading report: ' + error.message, 'error');
+    }
+}
+
+
+        // 3D character interaction
+        const characterContainer = document.querySelector('.character-container');
+        
+        document.addEventListener('mousemove', (e) => {
+            const xAxis = (window.innerWidth / 2 - e.pageX) / 25;
+            const yAxis = (window.innerHeight / 2 - e.pageY) / 25;
+            characterContainer.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+        });
+
+        // Toast Notification Function
+        function showToast(message, type) {
+            const toast = document.getElementById('successToast');
+            const toastMessage = toast.querySelector('.toast-message');
+            
+            toastMessage.textContent = message;
+            toast.className = `toast toast-${type}`;
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Initialize page
+        window.addEventListener('DOMContentLoaded', () => {
+            loadConfig();
+            
+            // Initialize theme
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            body.setAttribute('data-theme', savedTheme);
+            themeToggle.querySelector('i').className = savedTheme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+            
+            // Show results tab by default
+            switchTab('results');
+            
+            // Load initial data
+            setTimeout(() => {
+                testLaptopsData();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

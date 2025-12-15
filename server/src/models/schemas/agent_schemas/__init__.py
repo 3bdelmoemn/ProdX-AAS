@@ -1,0 +1,2 @@
+
+from .ScrapingSchema import AllExtractedProducts,SingleExtractedProduct

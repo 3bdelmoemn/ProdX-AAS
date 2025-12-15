@@ -1,0 +1,1 @@
+from .agent_templates import QueriesGenerator_template,ScrapingPage_template,SearchQueries_template,ReportGenerator_template

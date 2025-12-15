@@ -1,0 +1,16 @@
+
+# Settings:
+pydantic-settings==2.12.0
+pydantic==2.12.4
+json-repair==0.25.2
+
+# Providers:
+crewai[tools]==1.5.0
+tavily-python==0.7.13
+litellm
+fastapi
+uvicorn
+beautifulsoup4
+requests
+lxml
+

@@ -1,0 +1,4 @@
+from .agent_schemas.QueriesSchema import SuggestedSearchQueriesSchema
+from .agent_schemas.ScrapingSchema import AllExtractedProducts,SingleExtractedProduct
+from .agent_schemas.SearchSchema import SearchSchema
+from .RequestSchema import RequestAPI
