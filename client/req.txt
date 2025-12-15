@@ -1,3 +1,0 @@
-reportlab
-fpdf
-weasyprint
