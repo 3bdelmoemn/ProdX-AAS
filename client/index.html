@@ -1492,8 +1492,7 @@
         // API Status Check
         const apiInputs = {
             openRouter: document.getElementById('openRouterKey'),
-            searchApi: document.getElementById('searchApiKey'),
-            scraperApi: document.getElementById('scraperApiKey')
+            searchApi: document.getElementById('searchApiKey')
         };
 
         const statusIndicators = {
@@ -1504,10 +1503,6 @@
             searchApi: {
                 indicator: document.getElementById('searchApiStatus'),
                 text: document.getElementById('searchApiText')
-            },
-            scraperApi: {
-                indicator: document.getElementById('scraperApiStatus'),
-                text: document.getElementById('scraperApiText')
             }
         };
 
@@ -1535,7 +1530,6 @@ async function saveConfig() {
     const config = {
         openRouterKey: apiInputs.openRouter.value,
         searchApiKey: apiInputs.searchApi.value,
-        scraperApiKey: apiInputs.scraperApi.value,
         theme: body.getAttribute('data-theme') || 'dark'
     };
 
@@ -1582,7 +1576,6 @@ async function loadConfig() {
                 const config = data.config;
                 apiInputs.openRouter.value = config.openRouterKey || '';
                 apiInputs.searchApi.value = config.searchApiKey || '';
-                apiInputs.scraperApi.value = config.scraperApiKey || '';
                 
                 // تحديث الثيم
                 if (config.theme) {
@@ -1594,7 +1587,7 @@ async function loadConfig() {
                 // تحديث حالة الـ API
                 apiInputs.openRouter.dispatchEvent(new Event('input'));
                 apiInputs.searchApi.dispatchEvent(new Event('input'));
-                apiInputs.scraperApi.dispatchEvent(new Event('input'));
+            
                 
                 console.log('Config loaded from Flask');
                 return;
@@ -1607,7 +1600,6 @@ async function loadConfig() {
             const config = JSON.parse(savedConfig);
             apiInputs.openRouter.value = config.openRouterKey || '';
             apiInputs.searchApi.value = config.searchApiKey || '';
-            apiInputs.scraperApi.value = config.scraperApiKey || '';
             
             // تحديث الثيم
             if (config.theme) {
@@ -1619,7 +1611,6 @@ async function loadConfig() {
             // تحديث حالة الـ API
             apiInputs.openRouter.dispatchEvent(new Event('input'));
             apiInputs.searchApi.dispatchEvent(new Event('input'));
-            apiInputs.scraperApi.dispatchEvent(new Event('input'));
         }
         
     } catch (error) {

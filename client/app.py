@@ -26,7 +26,6 @@ def load_config():
     return {
         'openRouterKey': '',
         'searchApiKey': '',
-        'scraperApiKey': '',
         'theme': 'dark',
         'fastApiUrl': 'http://127.0.0.1:8000'
     }
@@ -56,7 +55,6 @@ def api_save_config():
         config.update({
             'openRouterKey': data.get('openRouterKey', ''),
             'searchApiKey': data.get('searchApiKey', ''),
-            'scraperApiKey': data.get('scraperApiKey', ''),
             'theme': data.get('theme', 'dark')
         })
         
@@ -366,7 +364,6 @@ def receive_ai_html():
             "config_at_reception": {
                 "openRouter_configured": bool(current_config.get('openRouterKey')),
                 "searchApi_configured": bool(current_config.get('searchApiKey')),
-                "scraperApi_configured": bool(current_config.get('scraperApiKey')),
                 "theme": current_config.get('theme', 'dark')
             }
         }
